@@ -1,0 +1,319 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/MainGame.gd" id="1_game"]
+[ext_resource type="Script" path="res://scripts/PlayerController.gd" id="2_player"]
+[ext_resource type="PackedScene" path="res://assets/models/meli.glb" id="3_meli"]
+[ext_resource type="Script" path="res://scripts/MiloCompanion.gd" id="4_milo_sc"]
+[ext_resource type="PackedScene" path="res://assets/models/milo.glb" id="5_milo"]
+[ext_resource type="Script" path="res://scripts/CompanionController.gd" id="6_comp"]
+
+[sub_resource type="Environment" id="Env_Default"]
+background_mode = 2
+
+[sub_resource type="CapsuleShape3D" id="Cap_Meli"]
+radius = 0.34
+height = 1.5
+
+[sub_resource type="CapsuleShape3D" id="Cap_Milo"]
+radius = 0.25
+height = 0.8
+
+[sub_resource type="CapsuleShape3D" id="Cap_Comp"]
+radius = 0.32
+height = 0.9
+
+[node name="Main" type="Node3D"]
+script = ExtResource("1_game")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env_Default")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866, -0.353, 0.353, 0, 0.707, 0.707, -0.5, -0.612, 0.612, 14, 22, 14)
+shadow_enabled = true
+
+[node name="WorldContainer" type="Node3D" parent="."]
+
+[node name="MeliPlayer" type="CharacterBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 8.5)
+script = ExtResource("2_player")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MeliPlayer"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.78, 0)
+shape = SubResource("Cap_Meli")
+
+[node name="VisualRoot" type="Node3D" parent="MeliPlayer"]
+
+[node name="MeliModel" parent="MeliPlayer/VisualRoot" instance=ExtResource("3_meli")]
+
+[node name="CameraPivot" type="Node3D" parent="MeliPlayer"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+
+[node name="SpringArm3D" type="SpringArm3D" parent="MeliPlayer/CameraPivot"]
+spring_length = 7.2
+
+[node name="Camera3D" type="Camera3D" parent="MeliPlayer/CameraPivot/SpringArm3D"]
+current = true
+fov = 56.0
+
+[node name="MiloCompanion" type="CharacterBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.0, 0.6, 7.2)
+script = ExtResource("4_milo_sc")
+target_path = NodePath("../MeliPlayer")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MiloCompanion"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+shape = SubResource("Cap_Milo")
+
+[node name="VisualRoot" type="Node3D" parent="MiloCompanion"]
+
+[node name="MiloModel" parent="MiloCompanion/VisualRoot" instance=ExtResource("5_milo")]
+
+[node name="CompanionActor" type="CharacterBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.8, 0.6, 9.0)
+script = ExtResource("6_comp")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CompanionActor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+shape = SubResource("Cap_Comp")
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="TopBar" type="PanelContainer" parent="HUD"]
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 12.0
+offset_top = 10.0
+offset_right = -12.0
+offset_bottom = 54.0
+
+[node name="HBox" type="HBoxContainer" parent="HUD/TopBar"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="WorldTitle" type="Label" parent="HUD/TopBar/HBox"]
+layout_mode = 2
+text = "Mundo 1 · Cielo de Algodón"
+
+[node name="ProgressBox" type="HBoxContainer" parent="HUD/TopBar/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ProgressText" type="Label" parent="HUD/TopBar/HBox/ProgressBox"]
+layout_mode = 2
+text = "Luz de las estrellas: 0 / 17"
+
+[node name="StarlightBar" type="ProgressBar" parent="HUD/TopBar/HBox/ProgressBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+value = 0.0
+show_percentage = false
+
+[node name="MetricsLabel" type="Label" parent="HUD/TopBar/HBox"]
+layout_mode = 2
+text = "0 FPS"
+
+[node name="WorldSwitch" type="HBoxContainer" parent="HUD"]
+offset_left = 12.0
+offset_top = 62.0
+offset_right = 620.0
+offset_bottom = 98.0
+theme_override_constants/separation = 8
+
+[node name="W1Btn" type="Button" parent="HUD/WorldSwitch"]
+layout_mode = 2
+text = "1. Algodón"
+
+[node name="W2Btn" type="Button" parent="HUD/WorldSwitch"]
+layout_mode = 2
+text = "2. Noche"
+
+[node name="W3Btn" type="Button" parent="HUD/WorldSwitch"]
+layout_mode = 2
+text = "3. Amanecer"
+
+[node name="AlbumBtn" type="Button" parent="HUD/WorldSwitch"]
+layout_mode = 2
+text = "Álbum (17)"
+
+[node name="QualityBtn" type="Button" parent="HUD/WorldSwitch"]
+layout_mode = 2
+text = "Calidad: Media"
+
+[node name="InteractPrompt" type="Button" parent="HUD"]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -150.0
+offset_top = -124.0
+offset_right = 150.0
+offset_bottom = -80.0
+text = "[E] Descubrir Recuerdo ✨"
+
+[node name="TitleOverlay" type="PanelContainer" parent="HUD"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -240.0
+offset_top = -130.0
+offset_right = 240.0
+offset_bottom = 130.0
+
+[node name="VBox" type="VBoxContainer" parent="HUD/TitleOverlay"]
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="Heading" type="Label" parent="HUD/TitleOverlay/VBox"]
+layout_mode = 2
+text = "Un Cielo Lleno de Estrellas para Meli ✨"
+horizontal_alignment = 1
+
+[node name="Sub" type="Label" parent="HUD/TitleOverlay/VBox"]
+layout_mode = 2
+text = "Elige quién te acompañará en los tres mundos:"
+horizontal_alignment = 1
+
+[node name="CompanionRow" type="HBoxContainer" parent="HUD/TitleOverlay/VBox"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 16
+
+[node name="KirbyBtn" type="Button" parent="HUD/TitleOverlay/VBox/CompanionRow"]
+layout_mode = 2
+text = "Kirby"
+
+[node name="HKBtn" type="Button" parent="HUD/TitleOverlay/VBox/CompanionRow"]
+layout_mode = 2
+text = "Hello Kitty"
+
+[node name="StartBtn" type="Button" parent="HUD/TitleOverlay/VBox"]
+layout_mode = 2
+text = "Comenzar Aventura ✨"
+
+[node name="MemoryPanel" type="PanelContainer" parent="HUD"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -280.0
+offset_top = -240.0
+offset_right = 280.0
+offset_bottom = 240.0
+
+[node name="VBox" type="VBoxContainer" parent="HUD/MemoryPanel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="HUD/MemoryPanel/VBox"]
+layout_mode = 2
+text = "Recuerdo"
+horizontal_alignment = 1
+
+[node name="PhotoRect" type="TextureRect" parent="HUD/MemoryPanel/VBox"]
+custom_minimum_size = Vector2(0, 220)
+layout_mode = 2
+size_flags_vertical = 3
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Caption" type="Label" parent="HUD/MemoryPanel/VBox"]
+layout_mode = 2
+text = "Descripción"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="NoteEdit" type="TextEdit" parent="HUD/MemoryPanel/VBox"]
+custom_minimum_size = Vector2(0, 68)
+layout_mode = 2
+placeholder_text = "Escribe tu anécdota o mensaje personal..."
+
+[node name="CloseBtn" type="Button" parent="HUD/MemoryPanel/VBox"]
+layout_mode = 2
+text = "Guardar y seguir explorando ✨"
+
+[node name="AlbumPanel" type="PanelContainer" parent="HUD"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -410.0
+offset_top = -260.0
+offset_right = 410.0
+offset_bottom = 260.0
+
+[node name="VBox" type="VBoxContainer" parent="HUD/AlbumPanel"]
+layout_mode = 2
+
+[node name="AlbumTitle" type="Label" parent="HUD/AlbumPanel/VBox"]
+layout_mode = 2
+text = "Álbum Completo de Recuerdos (17 fotografías reales de smeli)"
+horizontal_alignment = 1
+
+[node name="Scroll" type="ScrollContainer" parent="HUD/AlbumPanel/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Grid" type="GridContainer" parent="HUD/AlbumPanel/VBox/Scroll"]
+layout_mode = 2
+columns = 4
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 10
+
+[node name="CloseAlbumBtn" type="Button" parent="HUD/AlbumPanel/VBox"]
+layout_mode = 2
+text = "Cerrar Álbum"
+
+[node name="TouchJoystick" type="Control" parent="HUD"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = -130.0
+offset_right = 130.0
+offset_bottom = -20.0
+
+[node name="Bg" type="ColorRect" parent="HUD/TouchJoystick"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(1, 0.957, 0.91, 0.35)
+
+[node name="Knob" type="ColorRect" parent="HUD/TouchJoystick"]
+layout_mode = 0
+offset_left = 35.0
+offset_top = 35.0
+offset_right = 75.0
+offset_bottom = 75.0
+color = Color(0.957, 0.788, 0.851, 0.85)
+
+[node name="TouchJumpBtn" type="Button" parent="HUD"]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -94.0
+offset_top = -94.0
+offset_right = -20.0
+offset_bottom = -24.0
+text = "Saltar"
+
+[node name="TouchInteractBtn" type="Button" parent="HUD"]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -104.0
+offset_top = -170.0
+offset_right = -20.0
+offset_bottom = -110.0
+text = "Tocar"
